@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "trio-vcf-explorer"
+version = "0.1.0"
+description = "Educational, reproducible germline trio VCF exploration"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Trio VCF Explorer contributors"}]
+dependencies = ["click>=8.1", "jinja2>=3.1", "requests>=2.31"]
+
+[project.optional-dependencies]
+vcf = ["cyvcf2>=0.31"]
+gui = ["gradio>=4.44", "plotly>=5.20", "pandas>=2.1"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "black>=24", "mypy>=1.11"]
+
+[project.scripts]
+triovcf = "triovcf.cli:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/triovcf"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["triovcf"]
+ignore_missing_imports = true
+disable_error_code = ["import-untyped"]
