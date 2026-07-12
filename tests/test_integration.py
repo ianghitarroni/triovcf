@@ -27,8 +27,9 @@ def test_synthetic_demo(tmp_path):
     assert "frame.srcdoc = source.innerHTML" in html
     assert "Todos los datos y controles" in html
     assert "no diagn&oacute;stico" in html
-    assert "Registros por página" in html
-    assert "Excluir tríos con GT idéntico" in html
-    assert "Exportar CSV filtrado" in html
+    assert "Candidatos prioritarios" in html
+    assert "Excluir tríos con genotipos idénticos" in html
+    assert "Exportar CSV" in html
+    assert "El AB mínimo no puede ser mayor" in html
     assert "variant_explorer.html" not in result.output_files
     assert not (tmp_path / "variant_explorer.html").exists()
