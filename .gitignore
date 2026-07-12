@@ -10,5 +10,10 @@ dist/
 build/
 results/
 demo-results/
+report-preview/
+vep-smoke-test/
+exoma_Test/*.vcf
+exoma_Test/*.vcf.gz
+exoma_Test/results/
+exoma_Test/*-smoke/
 *.log
-

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Informe de an&aacute;lisis de variantes en tr&iacute;o</title>
+  <style>
+    :root{--black:#111;--gray:#595959;--line:#b9b9b9;--light:#f3f3f3;--red:#a40000;--red-bg:#fff0f0;--amber:#835800;--amber-bg:#fff7df;--green:#176b37;--green-bg:#eef8f1}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:#fff;color:var(--black);font:16px/1.5 "Times New Roman",Times,serif;text-align:left}
+    .document{width:calc(100% - 72px);max-width:1500px;margin:36px 40px 80px 32px}
+    h1,h2,h3{font-family:"Times New Roman",Times,serif;font-weight:700;color:#000;text-align:left}
+    h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+    h2{font-size:23px;margin:0;padding:0 0 7px;border-bottom:2px solid #000}
+    h3{font-size:17px;margin:0 0 4px}
+    p{margin:0 0 14px}
+    .header{border-bottom:4px solid #000;padding-bottom:22px;margin-bottom:26px}
+    .header-note{font-size:14px;color:var(--gray);margin:0}
+    .metadata{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #000;border-bottom:1px solid #000;margin-top:22px}
+    .metadata div{padding:10px 14px 10px 0}
+    .metadata dt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:0}
+    .metadata dd{font-size:13px;margin:3px 0 0;overflow-wrap:anywhere}
+    .notice{border:1px solid var(--amber);background:var(--amber-bg);padding:12px 15px;margin:0 0 32px;font-size:14px}
+    section{margin:0 0 42px;scroll-margin-top:20px}
+    .section-intro{font-size:13px;color:var(--gray);margin:8px 0 17px}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #000;margin-top:18px}
+    .metric{padding:16px;border-right:1px solid #000;min-height:104px}
+    .metric:last-child{border-right:0}
+    .metric-label{display:block;font-size:12px;font-weight:700}
+    .metric-value{display:block;font-size:30px;line-height:1;margin:12px 0 7px;font-weight:700}
+    .metric-note{display:block;color:var(--gray);font-size:11px}
+    .two-column{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:18px}
+    .figure{border-top:1px solid #000;padding-top:10px}
+    .figure-caption{font-size:12px;color:var(--gray);margin-bottom:16px}
+    .bars{display:grid;gap:8px}
+    .bar-row{display:grid;grid-template-columns:145px minmax(80px,1fr) 55px;align-items:center;gap:10px;font-size:12px}
+    .bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bar-track{height:9px;background:#e8e8e8;border-left:1px solid #000}
+    .bar-fill{display:block;height:100%;background:#222;min-width:1px}
+    .bar-value{text-align:right;font-variant-numeric:tabular-nums}
+    .histogram{height:170px;display:flex;align-items:flex-end;gap:5px;border-left:1px solid #000;border-bottom:1px solid #000;padding:12px 8px 0}
+    .hist-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+    .hist-bar{width:100%;background:#333;min-height:1px;position:relative}
+    .hist-bar:after{content:attr(data-value);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:9px;opacity:0;padding-bottom:2px}
+    .hist-bar:hover:after{opacity:1}
+    .hist-label{font-size:9px;color:var(--gray);padding-top:5px}
+    .thresholds{border-collapse:collapse;width:100%;font-size:13px;margin-top:4px}
+    .thresholds th,.thresholds td{border-bottom:1px solid var(--line);padding:9px 4px;text-align:left}
+    .state{font-size:11px;font-weight:700;padding:2px 6px;border:1px solid currentColor;white-space:nowrap}
+    .state-pass{color:var(--green);background:var(--green-bg)}
+    .state-warning{color:var(--amber);background:var(--amber-bg)}
+    .state-error{color:var(--red);background:var(--red-bg)}
+    .warning-list{display:grid;gap:8px;margin-top:16px}
+    .warning{border-left:4px solid var(--amber);background:var(--amber-bg);padding:10px 13px;font-size:13px}
+    .pass-message{border-left:4px solid var(--green);background:var(--green-bg);padding:10px 13px;font-size:13px}
+    .explorer-frame{display:block;width:100%;height:980px;border:1px solid #000;margin-top:16px;background:#fff}
+    .table-wrap{overflow:auto;border:1px solid #000;margin-top:16px}
+    table.variants{border-collapse:collapse;width:100%;font-size:12px}
+    .variants th{position:sticky;top:0;background:#fff;color:#000;text-align:left;padding:10px;border-bottom:2px solid #000;font-size:11px;font-weight:700}
+    .variants td{padding:10px;border-bottom:1px solid #ccc;vertical-align:top}
+    .variants tr:last-child td{border-bottom:0}
+    .variants tr:hover td{background:#f7f7f7}
+    .mono{font-family:"Courier New",monospace;font-size:11px}
+    .classification{display:inline-block;font-weight:700;border-bottom:2px solid #000}
+    .classification.mendelian_inconsistency{color:var(--red);border-color:var(--red)}
+    .classification.low_quality_evidence,.classification.insufficient_evidence{color:var(--amber);border-color:var(--amber)}
+    .family{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;min-width:300px}
+    .sample{border:1px solid #bbb;padding:7px;background:#fff}
+    .sample b{display:block;font-size:10px}
+    .sample .gt{display:block;font:bold 14px "Courier New",monospace;margin:2px 0}
+    .sample small{display:block;font-size:10px;color:var(--gray)}
+    .ad-track{display:block;height:4px;background:#ddd;margin-top:5px}
+    .ad-alt{display:block;height:100%;background:#222}
+    .limitations{columns:2;column-gap:42px;padding-left:20px}
+    .limitations li{break-inside:avoid;margin-bottom:9px}
+    footer{border-top:2px solid #000;padding-top:12px;font-size:11px;color:var(--gray);display:flex;justify-content:space-between;gap:20px}
+    @media(max-width:850px){.metadata,.metrics,.two-column{grid-template-columns:1fr 1fr}.metadata div:nth-child(odd){border-right:1px solid #000}.metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid #000}}
+    @media(max-width:560px){.document{width:calc(100% - 28px);margin-top:26px}.metadata,.metrics,.two-column{grid-template-columns:1fr}.metadata div,.metadata div:nth-child(odd),.metric{border-right:0;border-bottom:1px solid #000}.metadata div:last-child,.metric:last-child{border-bottom:0}.limitations{columns:1}.bar-row{grid-template-columns:110px 1fr 40px}}
+    @media print{.document{width:100%;margin:0}.table-wrap{overflow:visible}.variants th{position:static}section{break-inside:avoid}body{font-size:11pt}}
+  </style>
+</head>
+<body>
+<article class="document">
+  <header class="header">
+    <h1>Informe de an&aacute;lisis de variantes en tr&iacute;o</h1>
+    <p class="header-note">Clasificaci&oacute;n de patrones de herencia y evaluaci&oacute;n de evidencia genot&iacute;pica.</p>
+    <dl class="metadata">
+      <div><dt>Fecha</dt><dd>{{ generated_at }}</dd></div>
+      <div><dt>Archivo</dt><dd>{{ config.vcf.name if config.vcf else '-' }}</dd></div>
+      <div><dt>Ensamblado</dt><dd>{{ config.assembly }}</dd></div>
+      <div><dt>Alcance</dt><dd>{{ config.analysis_scope|upper }}</dd></div>
+      <div><dt>Padre</dt><dd>{{ config.father_id }}</dd></div>
+      <div><dt>Madre</dt><dd>{{ config.mother_id }}</dd></div>
+      <div><dt>Probando</dt><dd>{{ config.proband_id }}</dd></div>
+      <div><dt>Versi&oacute;n del programa</dt><dd>{{ version }}</dd></div>
+    </dl>
+  </header>
+
+  <div class="notice"><strong>Limitaci&oacute;n de uso:</strong> este documento describe compatibilidad t&eacute;cnica con patrones de herencia. No constituye diagn&oacute;stico, clasificaci&oacute;n de patogenicidad ni confirmaci&oacute;n cl&iacute;nica.</div>
+  {% if not config.annotate_vep %}<div class="warning"><strong>ANOTACI&Oacute;N FUNCIONAL DESACTIVADA:</strong> esta ejecuci&oacute;n no consult&oacute; Ensembl VEP. Las columnas de gen, funci&oacute;n y consecuencia permanecer&aacute;n vac&iacute;as. Vuelva a ejecutar con <span class="mono">--annotate-vep</span>.</div>{% endif %}
+
+  <section>
+    <h2>Resumen del an&aacute;lisis</h2>
+    <div class="metrics">
+      <div class="metric"><span class="metric-label">Variantes evaluadas</span><span class="metric-value">{{ findings|length }}</span><span class="metric-note">Registros y alelos ALT procesados</span></div>
+      <div class="metric"><span class="metric-label">Variantes que pasan calidad</span><span class="metric-value">{{ quality_rate }}%</span><span class="metric-note">Seg&uacute;n los filtros configurados</span></div>
+      <div class="metric"><span class="metric-label">Candidatos t&eacute;cnicos</span><span class="metric-value">{{ candidate_count }}</span><span class="metric-note">Requieren revisi&oacute;n especializada</span></div>
+      <div class="metric"><span class="metric-label">Variantes con anotaci&oacute;n g&eacute;nica</span><span class="metric-value">{{ annotated_count }}</span><span class="metric-note">{{ 'Ensembl VEP activado' if config.annotate_vep else 'VEP desactivado en esta ejecuci&oacute;n' }}</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Clasificaci&oacute;n de herencia</h2>
+    <p class="section-intro">N&uacute;mero de variantes asignadas a cada categor&iacute;a. La longitud de las barras es relativa a la categor&iacute;a m&aacute;s frecuente.</p>
+    <div class="two-column">
+      <div class="figure"><h3>Categor&iacute;as observadas</h3><div class="bars">{% for item in inheritance_bars %}<div class="bar-row"><span class="bar-label" title="{{ item.label }}">{{ item.label }}</span><span class="bar-track"><span class="bar-fill" style="width:{{ item.percent }}%"></span></span><span class="bar-value">{{ item.value }}</span></div>{% endfor %}</div></div>
+      <div class="figure"><h3>Estado de calidad</h3><div class="bars">{% for item in quality_bars %}<div class="bar-row"><span class="bar-label">{{ item.label }}</span><span class="bar-track"><span class="bar-fill" style="width:{{ item.percent }}%"></span></span><span class="bar-value">{{ item.value }}</span></div>{% endfor %}</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Distribuciones de calidad</h2>
+    <p class="section-intro">Distribuciones de las llamadas del probando. Los valores dependen de la estrategia de secuenciaci&oacute;n y del pipeline de llamada.</p>
+    <div class="two-column">
+      <div class="figure"><h3>Profundidad (DP)</h3><p class="figure-caption">Mediana: {{ median_dp if median_dp is not none else 'sin datos' }}</p><div class="histogram">{% for bin in dp_hist %}<div class="hist-col"><div class="hist-bar" data-value="{{ bin.value }}" style="height:{{ bin.height }}%"></div><span class="hist-label">{{ bin.label }}</span></div>{% endfor %}</div></div>
+      <div class="figure"><h3>Calidad genot&iacute;pica (GQ)</h3><p class="figure-caption">Mediana: {{ median_gq if median_gq is not none else 'sin datos' }}</p><div class="histogram">{% for bin in gq_hist %}<div class="hist-col"><div class="hist-bar" data-value="{{ bin.value }}" style="height:{{ bin.height }}%"></div><span class="hist-label">{{ bin.label }}</span></div>{% endfor %}</div></div>
+      <div class="figure"><h3>Balance al&eacute;lico (AB)</h3><p class="figure-caption">Porcentaje de lecturas que respaldan el alelo alternativo.</p><div class="histogram">{% for bin in ab_hist %}<div class="hist-col"><div class="hist-bar" data-value="{{ bin.value }}" style="height:{{ bin.height }}%"></div><span class="hist-label">{{ bin.label }}</span></div>{% endfor %}</div></div>
+      <div class="figure"><h3>Par&aacute;metros aplicados</h3><table class="thresholds"><tr><th>Par&aacute;metro</th><th>Valor</th><th>Estado</th></tr><tr><td>DP m&iacute;nimo</td><td>{{ config.quality.min_dp }}</td><td><span class="state state-pass">APLICADO</span></td></tr><tr><td>GQ m&iacute;nimo</td><td>{{ config.quality.min_gq }}</td><td><span class="state state-pass">APLICADO</span></td></tr><tr><td>AD alternativo m&iacute;nimo</td><td>{{ config.quality.min_alt_depth }}</td><td><span class="state state-pass">APLICADO</span></td></tr><tr><td>AB heterocigota</td><td>{{ (config.quality.het_ab_min*100)|round|int }}&ndash;{{ (config.quality.het_ab_max*100)|round|int }}%</td><td><span class="state state-warning">CONFIGURABLE</span></td></tr></table></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Distribuci&oacute;n por cromosoma</h2>
+    <p class="section-intro">Conteo de variantes evaluadas por cromosoma.</p>
+    <div class="figure"><div class="bars">{% for item in chromosome_bars %}<div class="bar-row"><span class="bar-label">chr{{ item.label }}</span><span class="bar-track"><span class="bar-fill" style="width:{{ item.percent }}%"></span></span><span class="bar-value">{{ item.value }}</span></div>{% endfor %}</div></div>
+  </section>
+
+  <section>
+    <h2>Variantes priorizadas</h2>
+    <p class="section-intro">El explorador integrado opera sobre todos los registros del an&aacute;lisis. Permite combinar filtros, ordenar columnas, cambiar la cantidad de registros por p&aacute;gina y exportar el subconjunto visible. Todos los datos y controles est&aacute;n contenidos en este mismo reporte HTML.</p>
+    <iframe class="explorer-frame" id="variant-explorer" title="Explorador completo de variantes"></iframe>
+    <template id="variant-explorer-source">{{ explorer_html|safe }}</template>
+    <script>
+      (() => {
+        const frame = document.getElementById("variant-explorer");
+        const source = document.getElementById("variant-explorer-source");
+        frame.srcdoc = source.innerHTML;
+      })();
+    </script>
+  </section>
+
+  <section>
+    <h2>Advertencias</h2>
+    {% if result.warnings %}<div class="warning-list">{% for warning in result.warnings %}<div class="warning"><strong>ADVERTENCIA:</strong> {{ warning }}</div>{% endfor %}</div>{% else %}<div class="pass-message"><strong>PASS:</strong> no se registraron advertencias globales.</div>{% endif %}
+  </section>
+
+  <section>
+    <h2>M&eacute;todos y limitaciones</h2>
+    <ul class="limitations"><li>Se eval&uacute;an variantes germinales peque&ntilde;as presentes en el VCF.</li><li>Una posici&oacute;n ausente no se interpreta autom&aacute;ticamente como 0/0.</li><li>No se realiza variant calling desde FASTQ o BAM.</li><li>No se analizan CNV, variantes estructurales, repeticiones, mosaicismo ni aneuploid&iacute;as.</li><li>No se aplica clasificaci&oacute;n ACMG ni se determina patogenicidad.</li><li>Los candidatos requieren validaci&oacute;n ortogonal y revisi&oacute;n experta.</li><li>La confianza expresa completitud de evidencia t&eacute;cnica, no probabilidad de enfermedad.</li><li>Normalizaci&oacute;n: {{ config.normalization_mode }}; ClinVar: {{ config.clinvar_mode }}; VEP: {{ 'activado' if config.annotate_vep else 'desactivado' }}.</li></ul>
+  </section>
+
+  <section>
+    <h2>Referencias metodol&oacute;gicas</h2>
+    <ol class="limitations"><li>Pedersen BS et al. <em>Effective variant filtering and expected candidate variant yield in studies of rare human disease.</em> NPJ Genomic Medicine. 2021.</li><li>Patel ZH et al. <em>The struggle to find reliable results in exome sequencing data: filtering out Mendelian errors.</em> Frontiers in Genetics. 2014.</li><li>McLaren W et al. <em>The Ensembl Variant Effect Predictor.</em> Genome Biology. 2016.</li><li>Yang Y et al. <em>Clinical whole-exome sequencing for the diagnosis of Mendelian disorders.</em> New England Journal of Medicine. 2013.</li></ol>
+  </section>
+
+  <footer><span>Generado por Trio VCF Explorer {{ version }}</span><span>Uso educativo y de investigaci&oacute;n; no diagn&oacute;stico</span></footer>
+</article>
+</body>
+</html>

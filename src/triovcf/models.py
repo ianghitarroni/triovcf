@@ -97,6 +97,20 @@ class VariantAnnotation:
     impact: str | None = None
     hgvsc: str | None = None
     hgvsp: str | None = None
+    gene_description: str | None = None
+    biotype: str | None = None
+    canonical: bool = False
+    mane_select: str | None = None
+    exon: str | None = None
+    intron: str | None = None
+    protein_id: str | None = None
+    amino_acids: str | None = None
+    codons: str | None = None
+    variant_class: str | None = None
+    most_severe_consequence: str | None = None
+    sift_prediction: str | None = None
+    polyphen_prediction: str | None = None
+    population_af: float | None = None
     clinvar: dict[str, Any] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
@@ -117,7 +131,9 @@ class AnalysisConfig:
     bed: Path | None = None
     normalization_mode: Literal["validate", "bcftools", "skip"] = "validate"
     reference_fasta: Path | None = None
-    annotate_vep: bool = False
+    annotate_vep: bool = True
+    vep_max_variants: int = 500
+    vep_batch_size: int = 100
     clinvar_mode: Literal["none", "local", "download_and_cache"] = "none"
     clinvar_vcf: Path | None = None
     output_dir: Path = Path("results")

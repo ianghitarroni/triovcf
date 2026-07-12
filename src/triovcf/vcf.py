@@ -34,6 +34,17 @@ def read_bed(path: Path | None) -> dict[str, list[tuple[int, int]]]:
     return regions
 
 
+def list_vcf_samples(path: Path) -> list[str]:
+    """Return sample IDs from a VCF header without reading variant records."""
+    if not path.exists():
+        raise InputValidationError("El archivo VCF no existe.")
+    with _open(path) as handle:
+        for line in handle:
+            if line.startswith("#CHROM"):
+                return line.rstrip().split("\t")[9:]
+    raise InputValidationError("No se encontro una cabecera VCF #CHROM.")
+
+
 def _inside(chrom: str, pos: int, regions: dict[str, list[tuple[int, int]]]) -> bool:
     return not regions or any(
         start <= pos <= end for start, end in regions.get(chrom.removeprefix("chr"), [])
