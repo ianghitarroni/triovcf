@@ -9,6 +9,17 @@ from .quality import assess_quality
 from .reporting import export_result
 from .vcf import stream_trios
 
+ANNOTATION_PRIORITY = {
+    "de_novo_candidate": 0,
+    "x_linked_de_novo_candidate": 1,
+    "autosomal_recessive_homozygous": 2,
+    "mendelian_inconsistency": 3,
+    "x_linked_maternal": 4,
+    "maternal_inherited": 5,
+    "paternal_inherited": 5,
+    "biparental_or_ambiguous": 6,
+}
+
 
 def run_analysis(config: AnalysisConfig) -> AnalysisResult:
     warnings: list[str] = []
@@ -24,10 +35,31 @@ def run_analysis(config: AnalysisConfig) -> AnalysisResult:
         inheritance = classify_inheritance(trio, config.proband_sex)
         findings.append(VariantFinding(trio, inheritance))
     if config.annotate_vep and findings:
-        annotations = EnsemblVEPClient(config.assembly, config.output_dir / ".cache").annotate(
-            [f.trio.variant for f in findings]
+        annotatable = [
+            finding
+            for finding in findings
+            if finding.inheritance.code
+            not in {"non_informative", "low_quality_evidence", "insufficient_evidence"}
+        ]
+        annotatable.sort(
+            key=lambda finding: (
+                ANNOTATION_PRIORITY.get(finding.inheritance.code, 99),
+                finding.trio.variant.chrom,
+                finding.trio.variant.pos,
+            )
         )
-        for finding in findings:
+        selected = annotatable[: config.vep_max_variants]
+        if len(annotatable) > len(selected):
+            warnings.append(
+                f"VEP se limito a {len(selected)} de {len(annotatable)} candidatos tecnicos; "
+                "ajuste vep_max_variants para ampliar la anotacion."
+            )
+        annotations = EnsemblVEPClient(
+            config.assembly,
+            config.output_dir / ".cache",
+            batch_size=config.vep_batch_size,
+        ).annotate([finding.trio.variant for finding in selected])
+        for finding in selected:
             finding.annotation = annotations.get(finding.trio.variant.key, finding.annotation)
     if config.clinvar_mode == "local":
         annotator = ClinVarAnnotator(config.clinvar_vcf)
