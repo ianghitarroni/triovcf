@@ -8,6 +8,17 @@ Mendelian inconsistency, low quality, and insufficient evidence.
 > **Research and education only.** This software does not diagnose disease, establish
 > pathogenicity, perform ACMG classification, or replace clinical validation.
 
+## Project at a glance
+
+- **Author:** Ian Franco Ghitarroni
+- **Domain:** bioinformatics, human genomics, rare-disease research and variant prioritization
+- **Problem:** make family-based VCF analysis transparent, reproducible and easier to inspect without treating a genotype pattern as a clinical diagnosis.
+- **Implementation:** Python analysis engine with command-line, Gradio GUI and Colab interfaces; conservative inheritance and quality rules; optional Ensembl VEP annotation; local processing by default.
+- **Deliverables:** self-contained HTML report, candidate and quality-control tables, configuration and provenance manifests, and a synthetic demonstration.
+- **Engineering practices:** separation of scientific logic from I/O and reporting, shared analysis API, test suite and explicit scientific assumptions.
+
+Start with the synthetic demo below, or review the [scientific decisions](docs/scientific_decisions.md) for the evidence and limitations behind the classifications.
+
 ## Install and run the synthetic demo
 
 ```bash
