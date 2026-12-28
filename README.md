@@ -10,6 +10,8 @@ Mendelian inconsistency, low quality, and insufficient evidence.
 
 ## Project at a glance
 
+[Author portfolio](https://ian-ghitarroni-portfolio.ianghitarroni.chatgpt.site/)
+
 - **Author:** Ian Franco Ghitarroni
 - **Domain:** bioinformatics, human genomics, rare-disease research and variant prioritization
 - **Problem:** make family-based VCF analysis transparent, reproducible and easier to inspect without treating a genotype pattern as a clinical diagnosis.
