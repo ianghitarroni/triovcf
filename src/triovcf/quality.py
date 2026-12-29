@@ -24,9 +24,12 @@ def assess_quality(trio: TrioCall, config: QualityConfig) -> tuple[str, list[str
                 reasons.append(f"missing_{role}_ad")
             elif call.alt_depth < config.min_alt_depth:
                 reasons.append(f"low_{role}_alt_depth")
-        if call.genotype_state == "heterozygous" and call.allele_balance is not None:
-            if not config.het_ab_min <= call.allele_balance <= config.het_ab_max:
-                reasons.append(f"{role}_allele_balance_out_of_range")
+        if (
+            call.genotype_state == "heterozygous"
+            and call.allele_balance is not None
+            and not config.het_ab_min <= call.allele_balance <= config.het_ab_max
+        ):
+            reasons.append(f"{role}_allele_balance_out_of_range")
     uncertain = any("missing" in r or "no_call" in r or "partially" in r for r in reasons)
     if not reasons:
         return "quality_pass", []

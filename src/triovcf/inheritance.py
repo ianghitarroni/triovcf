@@ -141,9 +141,9 @@ def find_compound_hets(findings: list[VariantFinding]) -> list[dict[str, str]]:
             gene
             and item.trio.proband.genotype_state == "heterozygous"
             and item.trio.quality_status == "quality_pass"
+            and item.inheritance.code in {"maternal_inherited", "paternal_inherited"}
         ):
-            if item.inheritance.code in {"maternal_inherited", "paternal_inherited"}:
-                by_gene[gene][item.inheritance.code].append(item)
+            by_gene[gene][item.inheritance.code].append(item)
     pairs: list[dict[str, str]] = []
     for gene, origin in by_gene.items():
         for maternal in origin["maternal_inherited"]:

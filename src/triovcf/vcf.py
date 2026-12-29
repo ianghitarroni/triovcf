@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import gzip
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator, TextIO
+from typing import TextIO
 
 from .errors import InputValidationError, SampleMappingError
 from .genotypes import make_call
@@ -14,11 +15,12 @@ from .models import AnalysisConfig, TrioCall, VariantRecord
 
 @contextmanager
 def _open(path: Path) -> Iterator[TextIO]:
-    handle = gzip.open(path, "rt") if path.suffix == ".gz" else path.open(encoding="utf-8")
-    try:
-        yield handle
-    finally:
-        handle.close()
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt") as handle:
+            yield handle
+    else:
+        with path.open(encoding="utf-8") as handle:
+            yield handle
 
 
 def read_bed(path: Path | None) -> dict[str, list[tuple[int, int]]]:

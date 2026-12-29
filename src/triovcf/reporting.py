@@ -8,13 +8,13 @@ import json
 import platform
 import zipfile
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from jinja2 import Template
 
-from .version import __version__
 from .models import AnalysisConfig, AnalysisResult
+from .version import __version__
 
 HTML = """<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><title>Trio VCF Explorer</title>
 <style>body{font:16px Georgia,serif;color:#173b3f;background:#f6f2e8;max-width:1100px;margin:40px auto;padding:0 24px}h1,h2{font-family:Georgia,serif}table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:9px;border-bottom:1px solid #d8d2c4;text-align:left;font:13px ui-monospace,monospace}.notice{border-left:4px solid #b27622;padding:12px 16px;background:#fff8e8}</style>
@@ -87,7 +87,7 @@ def export_result(result: AnalysisResult, config: AnalysisConfig) -> dict[str, P
     )
     manifest = {
         "program_version": __version__,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "assembly": config.assembly,
         "scope": config.analysis_scope,
         "python": platform.python_version(),

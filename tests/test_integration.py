@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+
 from triovcf import AnalysisConfig, run_analysis
 
 ROOT = Path(__file__).parents[1]

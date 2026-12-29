@@ -1,4 +1,5 @@
 import pytest
+
 from triovcf.genotypes import genotype_state, make_call
 
 
